@@ -1,0 +1,346 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/app_root.gd" id="1_root"]
+
+[node name="AppRoot" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_root")
+
+[node name="WorldMount" type="Node" parent="."]
+
+[node name="MenuContainer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="MenuContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.14, 1)
+
+[node name="SplashView" type="Control" parent="MenuContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="MenuContainer/SplashView"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -220.0
+offset_right = 280.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="BrandTitle" type="Label" parent="MenuContainer/SplashView/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+text = "CODE BREAKER"
+
+[node name="Tagline" type="Label" parent="MenuContainer/SplashView/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+text = "THINK. CODE. BREAK THE SYSTEM."
+
+[node name="Subtitle" type="Label" parent="MenuContainer/SplashView/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+autowrap_mode = 2
+text = "Facility ORBIT-7 awaits. Your code changes the world."
+
+[node name="GuestButton" type="Button" parent="MenuContainer/SplashView/VBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Play as Guest"
+
+[node name="GoogleButton" type="Button" parent="MenuContainer/SplashView/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+disabled = true
+theme_override_font_sizes/font_size = 18
+text = "Google Sign-In (Setup Required)"
+
+[node name="GoogleNotice" type="Label" parent="MenuContainer/SplashView/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 2
+text = "Google Sign-In connects after Firebase setup. Play as Guest now — progress saves locally."
+
+[node name="DashboardView" type="Control" parent="MenuContainer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="MenuContainer/DashboardView"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -240.0
+offset_right = 290.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="Label" parent="MenuContainer/DashboardView/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+text = "FACILITY ORBIT-7"
+
+[node name="StatusCard" type="PanelContainer" parent="MenuContainer/DashboardView/VBox"]
+layout_mode = 2
+
+[node name="StatusVBox" type="VBoxContainer" parent="MenuContainer/DashboardView/VBox/StatusCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StatusLabel" type="Label" parent="MenuContainer/DashboardView/VBox/StatusCard/StatusVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 2
+text = "Cadet: Guest | XP: 0"
+
+[node name="ContinueButton" type="Button" parent="MenuContainer/DashboardView/VBox"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Enter Bay 01"
+
+[node name="SecondaryRow" type="HBoxContainer" parent="MenuContainer/DashboardView/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PassportButton" type="Button" parent="MenuContainer/DashboardView/VBox/SecondaryRow"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Progress Passport"
+
+[node name="SettingsButton" type="Button" parent="MenuContainer/DashboardView/VBox/SecondaryRow"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Settings"
+
+[node name="PassportView" type="Control" parent="MenuContainer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="MenuContainer/PassportView"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 42.0
+offset_right = -36.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="MenuContainer/PassportView/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Progress Passport"
+
+[node name="Scroll" type="ScrollContainer" parent="MenuContainer/PassportView/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BarsList" type="VBoxContainer" parent="MenuContainer/PassportView/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="NextStepLabel" type="Label" parent="MenuContainer/PassportView/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 2
+text = "Next Step:"
+
+[node name="BackButton" type="Button" parent="MenuContainer/PassportView/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Back"
+
+[node name="SettingsView" type="Control" parent="MenuContainer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="MenuContainer/SettingsView"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 42.0
+offset_right = -36.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="MenuContainer/SettingsView/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Settings & Accessibility"
+
+[node name="Scroll" type="ScrollContainer" parent="MenuContainer/SettingsView/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Grid" type="GridContainer" parent="MenuContainer/SettingsView/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 12
+
+[node name="GraphicsLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "Graphics Preset"
+
+[node name="GraphicsOption" type="OptionButton" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+
+[node name="TextSizeLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "Text Size"
+
+[node name="TextSizeOption" type="OptionButton" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+
+[node name="SoundLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "Sound Effects"
+
+[node name="SoundCheck" type="CheckButton" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="SubtitlesLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "Sound Subtitles"
+
+[node name="SubtitlesCheck" type="CheckButton" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="ColorBlindLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "Color-Blind Safe Icons"
+
+[node name="ColorBlindCheck" type="CheckButton" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="HighContrastLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "High Contrast UI"
+
+[node name="HighContrastCheck" type="CheckButton" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="ReducedMotionLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "Reduced Motion"
+
+[node name="ReducedMotionCheck" type="CheckButton" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="HapticsLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "Touch Haptics"
+
+[node name="HapticsCheck" type="CheckButton" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="SensLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "Camera Sensitivity"
+
+[node name="SensSlider" type="HSlider" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+min_value = 0.5
+max_value = 2.0
+step = 0.1
+value = 1.0
+
+[node name="JoyLabel" type="Label" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+layout_mode = 2
+text = "Joystick Size"
+
+[node name="JoySlider" type="HSlider" parent="MenuContainer/SettingsView/VBox/Scroll/Grid"]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+min_value = 0.75
+max_value = 1.5
+step = 0.05
+value = 1.0
+
+[node name="ResetSaveButton" type="Button" parent="MenuContainer/SettingsView/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Reset Local Save"
+
+[node name="BackButton" type="Button" parent="MenuContainer/SettingsView/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Save & Back"

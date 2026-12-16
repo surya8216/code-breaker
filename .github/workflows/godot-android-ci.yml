@@ -1,0 +1,85 @@
+name: Godot Headless Validation & Android Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  GODOT_VERSION: "4.3"
+  GUT_VERSION: "v9.4.0"
+
+jobs:
+  validate-godot-headless:
+    name: Headless Import, Scene Check & GUT Tests
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify workspace & static Godot references
+        run: python3 tests/verify_workspace.py
+
+      - name: Install GUT testing dependency (${{ env.GUT_VERSION }})
+        run: |
+          rm -rf godot/addons/gut /tmp/gut.tar.gz /tmp/Gut-*
+          curl -fsSL "https://github.com/bitwes/Gut/archive/refs/tags/${GUT_VERSION}.tar.gz" -o /tmp/gut.tar.gz
+          tar -xzf /tmp/gut.tar.gz -C /tmp
+          mkdir -p godot/addons
+          cp -r /tmp/Gut-*/addons/gut godot/addons/gut
+          test -f godot/addons/gut/gut_cmdln.gd
+          rm -rf /tmp/gut.tar.gz /tmp/Gut-*
+
+      - name: Import Godot project resources & global class cache
+        run: godot --headless --path godot --import
+
+      - name: Smoke-boot AppRoot scene headlessly
+        run: godot --headless --path godot --quit
+
+      - name: Run GUT automated GDScript unit tests
+        run: godot --headless --path godot -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit
+
+  export-android:
+    name: Export Android Debug APK
+    needs: validate-godot-headless
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify workspace & static Godot references
+        run: python3 tests/verify_workspace.py
+
+      - name: Import Godot resources
+        run: |
+          mkdir -p build
+          godot --headless --path godot --import
+
+      - name: Ensure Android debug keystore exists
+        run: |
+          if [ ! -f /root/.android/debug.keystore ] && command -v keytool >/dev/null 2>&1; then
+            mkdir -p /root/.android
+            keytool -keyalg RSA -genkeypair \
+              -alias androiddebugkey \
+              -keypass android \
+              -keystore /root/.android/debug.keystore \
+              -storepass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -validity 9999
+          fi
+
+      - name: Export Android Debug APK
+        run: |
+          godot --headless --path godot --export-debug "Android" ../build/code_breaker_debug.apk
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-breaker-debug-apk
+          path: build/code_breaker_debug.apk

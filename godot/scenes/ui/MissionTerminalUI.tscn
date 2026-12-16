@@ -1,0 +1,155 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/mission_terminal_ui.gd" id="1_term"]
+[ext_resource type="Script" path="res://scripts/ui/sequence_drop_zone.gd" id="2_drop"]
+
+[node name="MissionTerminalUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_term")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.05, 0.1, 0.86)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = -24.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "TERMINAL 01"
+
+[node name="ModeBadge" type="Label" parent="Panel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "OFFLINE BLOCKS"
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Close"
+
+[node name="Columns" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="PalettePanel" type="PanelContainer" parent="Panel/Margin/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PaletteMargin" type="MarginContainer" parent="Panel/Margin/VBox/Columns/PalettePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="PaletteVBox" type="VBoxContainer" parent="Panel/Margin/VBox/Columns/PalettePanel/PaletteMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PaletteHeader" type="Label" parent="Panel/Margin/VBox/Columns/PalettePanel/PaletteMargin/PaletteVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Available Blocks (Tap or Drag)"
+
+[node name="PaletteList" type="VBoxContainer" parent="Panel/Margin/VBox/Columns/PalettePanel/PaletteMargin/PaletteVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="SequencePanel" type="PanelContainer" parent="Panel/Margin/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SequenceMargin" type="MarginContainer" parent="Panel/Margin/VBox/Columns/SequencePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="SequenceVBox" type="VBoxContainer" parent="Panel/Margin/VBox/Columns/SequencePanel/SequenceMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SequenceHeader" type="Label" parent="Panel/Margin/VBox/Columns/SequencePanel/SequenceMargin/SequenceVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Program Sequence (Drop Here / Tap to Remove)"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/VBox/Columns/SequencePanel/SequenceMargin/SequenceVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_drop")
+
+[node name="SequenceList" type="VBoxContainer" parent="Panel/Margin/VBox/Columns/SequencePanel/SequenceMargin/SequenceVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="HintBanner" type="Label" parent="Panel/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 2
+
+[node name="FooterRow" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HintButton" type="Button" parent="Panel/Margin/VBox/FooterRow"]
+custom_minimum_size = Vector2(130, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Hint"
+
+[node name="ClearButton" type="Button" parent="Panel/Margin/VBox/FooterRow"]
+custom_minimum_size = Vector2(130, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Clear"
+
+[node name="RunButton" type="Button" parent="Panel/Margin/VBox/FooterRow"]
+custom_minimum_size = Vector2(220, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "RUN CODE"

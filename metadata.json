@@ -1,0 +1,6 @@
+{
+  "name": "CODE BREAKER",
+  "description": "Android-first 3D programming adventure in Godot 4 (Facility ORBIT-7, Milestone 1 vertical slice + Firebase foundation).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

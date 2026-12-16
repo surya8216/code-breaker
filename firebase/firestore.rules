@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidShortString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    // User root document: owner can read/create/update their own profile metadata within size/type bounds
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['username', 'createdAt', 'authType', 'ageBand'])
+        && isValidShortString(request.resource.data.username, 32)
+        && request.resource.data.authType in ['guest', 'google'];
+      allow delete: if isOwner(uid);
+
+      // User settings & accessibility profile
+      match /profile/{docId} {
+        allow read: if isOwner(uid);
+        allow write: if isOwner(uid)
+          && request.resource.data.size() <= 20;
+      }
+
+      // Mission progress & submissions: readable by owner, validated on write
+      // NOTE: Server Cloud Functions (Admin SDK) bypass rules for authoritative reward/unlock writes.
+      match /missions/{missionId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && missionId.size() <= 40
+          && request.resource.data.status in ['unlocked', 'completed']
+          && request.resource.data.attempts is int
+          && request.resource.data.attempts >= 0
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 0
+          && request.resource.data.stars <= 3;
+      }
+
+      match /submissions/{subId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isValidShortString(request.resource.data.missionId, 40)
+          && isValidShortString(request.resource.data.language, 16)
+          && request.resource.data.code is string
+          && request.resource.data.code.size() <= 8192;
+        allow update, delete: if false;
+      }
+
+      // Progress Passport skills & Rewards: strictly server-written in online mode (clients read-only)
+      match /skills/{concept} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+
+      match /rewards/{docId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+    }
+
+    // Public versioned mission metadata (read-only for clients)
+    match /missions/{missionId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Server-only hidden tests: NEVER readable or writable by any client!
+    match /hiddenTests/{missionId} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "missionId": "m01_robot_route",
+  "concept": "sequence",
+  "note": "Server-only hidden test cases. Never ship this directory inside the Godot APK.",
+  "hiddenCases": [
+    {
+      "id": "h1_standard_3_steps",
+      "description": "Bot-01 starts at (0, 1) facing east, switch at (3, 1).",
+      "start": [0, 1],
+      "startDir": "east",
+      "switchPos": [3, 1],
+      "requirePress": true
+    },
+    {
+      "id": "h2_offset_switch_anti_hardcode",
+      "description": "Verifies robot executes move_forward/press_switch cleanly when grid is initialized dynamically.",
+      "start": [0, 1],
+      "startDir": "east",
+      "switchPos": [4, 1],
+      "requirePress": true
+    }
+  ]
+}

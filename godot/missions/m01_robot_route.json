@@ -1,0 +1,66 @@
+{
+  "id": "m01_robot_route",
+  "version": 1,
+  "title": "FIRST CONTACT: ROBOT ROUTE",
+  "concept": "sequence",
+  "difficulty": "beginner",
+  "estimated_minutes": 4,
+  "story": [
+    "You wake inside Facility ORBIT-7. NOVA's security lock has sealed Bay 01.",
+    "Bot-01 is sitting idle, three tiles away from the green Floor Switch.",
+    "Assemble Bot-01's command sequence to reach the switch and open the door."
+  ],
+  "objective": "Move Bot-01 3 steps forward onto the Floor Switch, then press it.",
+  "grid": {
+    "width": 5,
+    "height": 3,
+    "tile_size_meters": 2.0,
+    "start": [0, 1],
+    "start_dir": "east",
+    "switch_pos": [3, 1],
+    "blocked": [
+      [1, 0],
+      [2, 2]
+    ]
+  },
+  "layers": {
+    "beginner": {
+      "available_blocks": [
+        "move_forward",
+        "turn_left",
+        "turn_right",
+        "press_switch"
+      ],
+      "max_blocks": 8,
+      "hints": [
+        "m1_hint_1",
+        "m1_hint_2"
+      ]
+    },
+    "learning": {
+      "template": "robot.move_forward()\nrobot.move_forward()\nrobot.___()\nrobot.___()",
+      "blanks": ["move_forward", "press_switch"]
+    },
+    "developer": {
+      "starter": "def solve(robot):\n    # Move Bot-01 3 tiles forward and press the switch\n    pass\n"
+    }
+  },
+  "tests": {
+    "visible": [
+      {
+        "name": "Reach Floor Switch & Activate",
+        "start": [0, 1],
+        "start_dir": "east",
+        "switch_pos": [3, 1],
+        "require_press": true
+      }
+    ],
+    "hidden_storage": "server_only"
+  },
+  "success_feedback": "Sequence verified! Bot-01 reached the Floor Switch and unlocked Blast Door 01.",
+  "failure_feedback": "Bot-01 missed the Floor Switch or did not press it. Adjust your blocks and try again.",
+  "reward": {
+    "xp": 50,
+    "unlock": "m02_power_grid"
+  }
+}
