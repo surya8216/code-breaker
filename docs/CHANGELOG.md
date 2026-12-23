@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0-third-person-horror] - 2026-12-22
+### Changed
+- **Third-Person Player & Camera Rig (`godot/scenes/player/Player.tscn`, `godot/scripts/player/third_person_controller.gd`):** Replaced the first-person rig with an articulated sci-fi cadet character, `SpringArm3D` over-the-shoulder camera rig with collision avoidance, procedural idle/walk/sprint/crouch/interaction animations, shoulder `SpotLight3D` flashlight, footstep timing, and dual raycast + proximity interaction sensor (preserving `first_person_controller.gd`).
+- **ORBIT-7 Research Facility & PBR Textures (`godot/assets/textures/*.png`, `godot/scenes/world/FacilityRoom01.tscn`):** Generated 11 seamless procedural PBR textures (floor/wall/concrete/crate albedo, normal, roughness + hazard trim), rebuilt Bay 01 (`20m x 16m x 5.2m`) with structural pillars, ceiling trusses, pipes, observation window corridor, dust particles, articulated Bot-01 with headlamp & dual arms, twin sliding airlock blast doors, `DataLogTerminal`, and `EmergencyBreaker`.
+- **Psychological Horror & Cinematics (`godot/scripts/world/horror_director.gd`, `godot/shaders/horror_vignette.gdshader`, `godot/shaders/hologram_pulse.gdshader`):** Added ACES tonemapping, moody exponential fog, flickering fluorescent ballast lights, micro-power dips, corrupted hologram glitch shaders, screen-space vignette/grain with dynamic fear pulse, skippable intro & power-restoration cinematic camera sweeps, and full accessibility overrides (High Contrast / Reduced Motion).
+- **Immersive Audio & Android HUD (`godot/audio/*.wav`, `godot/scripts/autoload/audio_manager.gd`, `godot/scenes/ui/HUD.tscn`, `godot/scripts/ui/hud.gd`):** Generated 9 new WAV assets (facility hum, horror tension score, footsteps, flicker buzz, horror stinger, robot servo, lockdown alarm, flashlight click) with looping ambience/music, 3D spatial `AudioStreamPlayer3D` SFX, Android Flashlight/Sprint/Crouch buttons, Skip Cinematic button, and Security Log popup. Preserved Mission 01, Bot-01 route logic, block drag-and-drop, Progress Passport scoring, and CI compatibility.
+
 ## [0.1.3-runtime-prep] - 2026-12-15
 ### Added
 - **Portable Godot 4.3+ Guide (`godot/README.md`):** Added exact Godot 4.3+ import/launch steps, GUT `v9.4.0` setup instructions, and Android export templates + SDK/JDK 17 setup documentation.

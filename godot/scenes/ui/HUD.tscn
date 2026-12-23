@@ -1,8 +1,16 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/touch_look_pad.gd" id="2_look"]
 [ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="3_joy"]
+[ext_resource type="Shader" path="res://shaders/horror_vignette.gdshader" id="4_vig"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_vig"]
+shader = ExtResource("4_vig")
+shader_parameter/vignette_strength = 0.52
+shader_parameter/fear_pulse = 0.15
+shader_parameter/grain_strength = 0.045
+shader_parameter/contrast_override = 0.0
 
 [node name="HUD" type="Control"]
 layout_mode = 3
@@ -13,6 +21,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
+
+[node name="HorrorOverlay" type="ColorRect" parent="."]
+material = SubResource("ShaderMat_vig")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
 
 [node name="TouchLookPad" type="Control" parent="."]
 layout_mode = 1
@@ -63,23 +82,93 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Pause"
 
-[node name="InteractButton" type="Button" parent="."]
-visible = false
-custom_minimum_size = Vector2(220, 64)
+[node name="ActionCluster" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -256.0
-offset_top = -112.0
-offset_right = -36.0
-offset_bottom = -48.0
+offset_left = -148.0
+offset_top = -296.0
+offset_right = -24.0
+offset_bottom = -124.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="FlashlightButton" type="Button" parent="ActionCluster"]
+custom_minimum_size = Vector2(118, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Light: ON"
+
+[node name="SprintButton" type="Button" parent="ActionCluster"]
+custom_minimum_size = Vector2(118, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Sprint"
+
+[node name="CrouchButton" type="Button" parent="ActionCluster"]
+custom_minimum_size = Vector2(118, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Crouch"
+
+[node name="InteractButton" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(228, 64)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -108.0
+offset_right = -24.0
+offset_bottom = -44.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 20
 text = "Use Terminal"
+
+[node name="SkipCinematicButton" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(150, 52)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -182.0
+offset_top = -84.0
+offset_right = -32.0
+offset_bottom = -32.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 18
+text = "Skip"
+
+[node name="LogBannerPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -310.0
+offset_top = 86.0
+offset_right = 310.0
+offset_bottom = 152.0
+grow_horizontal = 2
+
+[node name="LogBannerLabel" type="Label" parent="LogBannerPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+autowrap_mode = 2
+text = "SECURITY LOG"
 
 [node name="SubtitlePanel" type="PanelContainer" parent="."]
 visible = false
@@ -89,10 +178,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -240.0
+offset_left = -260.0
 offset_top = -76.0
-offset_right = 240.0
-offset_bottom = -28.0
+offset_right = 260.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
 

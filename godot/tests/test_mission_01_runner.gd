@@ -102,3 +102,19 @@ func test_primary_scenes_load_cleanly() -> void:
 		assert_not_null(packed, "Expected scene to load cleanly: " + scene_path)
 		assert_true(packed is PackedScene, "Expected PackedScene for: " + scene_path)
 
+func test_third_person_and_horror_assets_present() -> void:
+	for path in [
+		"res://scripts/player/third_person_controller.gd",
+		"res://scripts/world/horror_director.gd",
+		"res://scripts/world/inspectable_prop.gd",
+		"res://shaders/horror_vignette.gdshader",
+		"res://assets/textures/floor_albedo.png",
+		"res://assets/textures/wall_albedo.png",
+		"res://audio/ambient_facility_hum.wav",
+		"res://audio/horror_music_tension.wav",
+		"res://audio/footstep_metal_1.wav",
+		"res://audio/horror_stinger.wav"
+	]:
+		assert_true(ResourceLoader.exists(path), "Missing third-person/horror resource: " + path)
+
+

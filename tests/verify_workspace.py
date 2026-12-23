@@ -73,6 +73,15 @@ def check_audio_files() -> None:
         "success_chime.wav",
         "error_buzz.wav",
         "door_open.wav",
+        "ambient_facility_hum.wav",
+        "horror_music_tension.wav",
+        "footstep_metal_1.wav",
+        "footstep_metal_2.wav",
+        "light_flicker_buzz.wav",
+        "horror_stinger.wav",
+        "robot_servo_whir.wav",
+        "door_alarm_pulse.wav",
+        "flashlight_click.wav",
     ]
     for name in expected:
         p = os.path.join(GODOT_DIR, "audio", name)
@@ -82,6 +91,22 @@ def check_audio_files() -> None:
             if w.getnframes() <= 0 or w.getframerate() < 8000:
                 fail(f"Invalid WAV frames/rate in {name}")
     ok(f"Verified {len(expected)} valid WAV audio assets in godot/audio/")
+
+    expected_tex = [
+        "floor_albedo.png", "floor_normal.png", "floor_roughness.png",
+        "wall_albedo.png", "wall_normal.png", "wall_roughness.png",
+        "hazard_albedo.png", "concrete_albedo.png", "concrete_normal.png",
+        "crate_albedo.png", "crate_normal.png",
+    ]
+    for name in expected_tex:
+        p = os.path.join(GODOT_DIR, "assets", "textures", name)
+        if not os.path.isfile(p):
+            fail(f"Missing PBR texture: {p}")
+        with open(p, "rb") as tf:
+            sig = tf.read(8)
+        if sig != b"\x89PNG\r\n\x1a\n":
+            fail(f"Invalid PNG header in {name}")
+    ok(f"Verified {len(expected_tex)} valid PBR PNG textures in godot/assets/textures/")
 
 
 def check_mission_01_and_localization() -> dict:
@@ -323,11 +348,32 @@ def check_scene_node_paths_and_stabilization_fixes() -> None:
         room_src = f.read()
     if "_initial_player_transform" not in room_src or "player.reset_orientation(0.0, 0.0)" not in room_src:
         fail("facility_room_01.gd must restore _initial_player_transform and reset player orientation on restart")
-    with open(os.path.join(GODOT_DIR, "scripts", "player", "first_person_controller.gd"), "r", encoding="utf-8") as f:
-        if "func reset_orientation(" not in f.read():
-            fail("first_person_controller.gd missing reset_orientation()")
+    with open(os.path.join(GODOT_DIR, "scripts", "player", "third_person_controller.gd"), "r", encoding="utf-8") as f:
+        tp_src = f.read()
+        for tok in ["SpringArm3D", "func reset_orientation(", "toggle_flashlight", "toggle_crouch", "toggle_sprint", "play_footstep"]:
+            if tok not in tp_src:
+                fail(f"third_person_controller.gd missing required symbol: {tok}")
 
-    ok(f"All {checked_paths} scene @onready paths and Milestone 1 stabilization invariants verified")
+    # 7. Verify third-person Player.tscn, HorrorDirector, horror vignette shader, and AudioManager spatial playback
+    with open(os.path.join(GODOT_DIR, "scenes", "player", "Player.tscn"), "r", encoding="utf-8") as f:
+        player_tscn = f.read()
+    for tok in ["third_person_controller.gd", "SpringArm3D", "FlashlightSpot", "InteractSensor"]:
+        if tok not in player_tscn:
+            fail(f"Player.tscn missing third-person rig component: {tok}")
+
+    with open(os.path.join(GODOT_DIR, "scripts", "autoload", "audio_manager.gd"), "r", encoding="utf-8") as f:
+        audio_src = f.read()
+    for tok in ["AudioStreamPlayer3D", "start_facility_atmosphere", "play_footstep", "play_spatial_sfx"]:
+        if tok not in audio_src:
+            fail(f"audio_manager.gd missing required audio feature: {tok}")
+
+    with open(os.path.join(GODOT_DIR, "scripts", "world", "horror_director.gd"), "r", encoding="utf-8") as f:
+        hd_src = f.read()
+    for tok in ["play_intro_cinematic", "play_restore_cinematic", "on_system_restored", "reset_state"]:
+        if tok not in hd_src:
+            fail(f"horror_director.gd missing required horror/cinematic method: {tok}")
+
+    ok(f"All {checked_paths} scene @onready paths, third-person horror systems, and stabilization invariants verified")
 
 
 def check_runtime_prep_and_ci() -> None:

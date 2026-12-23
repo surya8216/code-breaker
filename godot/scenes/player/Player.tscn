@@ -1,25 +1,196 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=19 format=3]
 
-[ext_resource type="Script" path="res://scripts/player/first_person_controller.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/third_person_controller.gd" id="1_player"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
-radius = 0.4
-height = 1.7
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.36
+height = 1.72
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
+radius = 2.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_suit_dark"]
+albedo_color = Color(0.11, 0.14, 0.19, 1)
+metallic = 0.35
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="Mat_armor_slate"]
+albedo_color = Color(0.22, 0.27, 0.35, 1)
+metallic = 0.58
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Mat_visor_cyan"]
+albedo_color = Color(0.24, 0.85, 1, 1)
+emission_enabled = true
+emission = Color(0.18, 0.78, 1, 1)
+emission_energy_multiplier = 2.2
+roughness = 0.15
+
+[sub_resource type="StandardMaterial3D" id="Mat_lamp_lens"]
+albedo_color = Color(0.88, 0.96, 1, 1)
+emission_enabled = true
+emission = Color(0.88, 0.96, 1, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_led_amber"]
+albedo_color = Color(0.95, 0.45, 0.14, 1)
+emission_enabled = true
+emission = Color(0.95, 0.45, 0.14, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+size = Vector3(0.46, 0.56, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chest_plate"]
+size = Vector3(0.40, 0.28, 0.10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_backpack"]
+size = Vector3(0.34, 0.42, 0.20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_led"]
+size = Vector3(0.08, 0.12, 0.04)
+
+[sub_resource type="SphereMesh" id="SphereMesh_helmet"]
+radius = 0.19
+height = 0.36
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+size = Vector3(0.26, 0.11, 0.12)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_arm"]
+radius = 0.075
+height = 0.56
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_leg"]
+radius = 0.095
+height = 0.78
+
+[sub_resource type="BoxMesh" id="BoxMesh_lamp_housing"]
+size = Vector3(0.11, 0.10, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lamp_lens"]
+size = Vector3(0.08, 0.07, 0.03)
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("1_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-shape = SubResource("CapsuleShape3D_1")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+shape = SubResource("CapsuleShape3D_body")
 
-[node name="CameraPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+[node name="InteractSensor" type="Area3D" parent="."]
+collision_mask = 1
 
-[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractSensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.5)
+shape = SubResource("SphereShape3D_interact")
+
+[node name="CharacterVisual" type="Node3D" parent="."]
+
+[node name="BodyPivot" type="Node3D" parent="CharacterVisual"]
+
+[node name="Torso" type="Node3D" parent="CharacterVisual/BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+
+[node name="TorsoMesh" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso"]
+mesh = SubResource("BoxMesh_torso")
+surface_material_override/0 = SubResource("Mat_suit_dark")
+
+[node name="ChestArmor" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.10, -0.14)
+mesh = SubResource("BoxMesh_chest_plate")
+surface_material_override/0 = SubResource("Mat_armor_slate")
+
+[node name="Backpack" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.21)
+mesh = SubResource("BoxMesh_backpack")
+surface_material_override/0 = SubResource("Mat_armor_slate")
+
+[node name="SpineLED" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso/Backpack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.11)
+mesh = SubResource("BoxMesh_led")
+surface_material_override/0 = SubResource("Mat_led_amber")
+
+[node name="Head" type="Node3D" parent="CharacterVisual/BodyPivot/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+
+[node name="HelmetMesh" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso/Head"]
+mesh = SubResource("SphereMesh_helmet")
+surface_material_override/0 = SubResource("Mat_armor_slate")
+
+[node name="VisorMesh" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.14)
+mesh = SubResource("BoxMesh_visor")
+surface_material_override/0 = SubResource("Mat_visor_cyan")
+
+[node name="LeftArm" type="Node3D" parent="CharacterVisual/BodyPivot/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.30, 0.20, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso/LeftArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+mesh = SubResource("CapsuleMesh_arm")
+surface_material_override/0 = SubResource("Mat_suit_dark")
+
+[node name="RightArm" type="Node3D" parent="CharacterVisual/BodyPivot/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.30, 0.20, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso/RightArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+mesh = SubResource("CapsuleMesh_arm")
+surface_material_override/0 = SubResource("Mat_suit_dark")
+
+[node name="ShoulderLamp" type="Node3D" parent="CharacterVisual/BodyPivot/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.30, -0.12)
+
+[node name="HousingMesh" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso/ShoulderLamp"]
+mesh = SubResource("BoxMesh_lamp_housing")
+surface_material_override/0 = SubResource("Mat_armor_slate")
+
+[node name="LampLens" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/Torso/ShoulderLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.095)
+mesh = SubResource("BoxMesh_lamp_lens")
+surface_material_override/0 = SubResource("Mat_lamp_lens")
+
+[node name="FlashlightSpot" type="SpotLight3D" parent="CharacterVisual/BodyPivot/Torso/ShoulderLamp"]
+transform = Transform3D(1, 0, 0, 0, 0.992546, 0.121869, 0, -0.121869, 0.992546, 0, 0, -0.12)
+light_color = Color(0.86, 0.94, 1, 1)
+light_energy = 3.6
+shadow_enabled = true
+spot_range = 16.0
+spot_attenuation = 1.15
+spot_angle = 36.0
+spot_angle_attenuation = 0.85
+
+[node name="LeftLeg" type="Node3D" parent="CharacterVisual/BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.72, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/LeftLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+mesh = SubResource("CapsuleMesh_leg")
+surface_material_override/0 = SubResource("Mat_suit_dark")
+
+[node name="RightLeg" type="Node3D" parent="CharacterVisual/BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.72, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CharacterVisual/BodyPivot/RightLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+mesh = SubResource("CapsuleMesh_leg")
+surface_material_override/0 = SubResource("Mat_suit_dark")
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 1.62, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+collision_mask = 1
+spring_length = 3.25
+margin = 0.22
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
 current = true
-fov = 72.0
+fov = 68.0
+near = 0.08
+far = 90.0
 
-[node name="InteractRay" type="RayCast3D" parent="CameraPivot/Camera3D"]
-target_position = Vector3(0, 0, -4.5)
+[node name="InteractRay" type="RayCast3D" parent="CameraRig/SpringArm3D/Camera3D"]
+target_position = Vector3(0, 0, -7.2)
 collide_with_areas = true

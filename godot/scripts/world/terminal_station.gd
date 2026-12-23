@@ -1,5 +1,5 @@
 extends StaticBody3D
-## Interactive terminal station in Bay 01 that opens Mission 1.
+## Interactive terminal station in Bay 01 with hologram corruption glitch and restoration feedback.
 
 signal terminal_activated()
 
@@ -8,11 +8,14 @@ signal terminal_activated()
 
 var is_restored: bool = false
 
+func _ready() -> void:
+	set_restored_visual(false)
+
 func get_interact_prompt() -> String:
 	return Localization.get_text("hud_interact_terminal", "Use Terminal")
 
 func interact() -> void:
-	AudioManager.play_sfx("terminal_open")
+	AudioManager.play_spatial_sfx("terminal_open", global_position, 14.0, -3.5)
 	emit_signal("terminal_activated")
 
 func set_restored_visual(restored: bool) -> void:
@@ -20,8 +23,11 @@ func set_restored_visual(restored: bool) -> void:
 	if screen_mesh != null and screen_mesh.material_override is ShaderMaterial:
 		var mat := screen_mesh.material_override as ShaderMaterial
 		if restored:
-			mat.set_shader_parameter("base_color", Color(0.13, 0.86, 0.45, 1.0))
+			mat.set_shader_parameter("base_color", Color(0.14, 0.90, 0.50, 1.0))
+			mat.set_shader_parameter("corruption_amount", 0.0)
 		else:
-			mat.set_shader_parameter("base_color", Color(0.22, 0.74, 0.97, 1.0))
+			mat.set_shader_parameter("base_color", Color(0.20, 0.78, 1.0, 1.0))
+			mat.set_shader_parameter("corruption_amount", 0.42)
 	if status_light != null:
-		status_light.light_color = Color(0.2, 0.95, 0.5) if restored else Color(0.25, 0.78, 1.0)
+		status_light.light_color = Color(0.18, 0.95, 0.52) if restored else Color(0.22, 0.78, 1.0)
+		status_light.light_energy = 1.9 if restored else 1.5

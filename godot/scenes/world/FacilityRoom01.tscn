@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=75 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/facility_room_01.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="2_player"]
@@ -11,228 +11,552 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/MissionTerminalUI.tscn" id="9_termui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ResultOverlay.tscn" id="10_res"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PauseOverlay.tscn" id="11_pause"]
+[ext_resource type="Script" path="res://scripts/world/horror_director.gd" id="12_horror"]
+[ext_resource type="Script" path="res://scripts/world/inspectable_prop.gd" id="13_prop"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_albedo.png" id="14_fl_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_normal.png" id="15_fl_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_roughness.png" id="16_fl_rgh"]
+[ext_resource type="Texture2D" path="res://assets/textures/wall_albedo.png" id="17_wl_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/wall_normal.png" id="18_wl_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/wall_roughness.png" id="19_wl_rgh"]
+[ext_resource type="Texture2D" path="res://assets/textures/hazard_albedo.png" id="20_haz_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_albedo.png" id="21_cn_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_normal.png" id="22_cn_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/crate_albedo.png" id="23_cr_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/crate_normal.png" id="24_cr_nrm"]
 
-[sub_resource type="Environment" id="Environment_1"]
+[sub_resource type="Environment" id="Environment_orbit7"]
 background_mode = 1
-background_color = Color(0.05, 0.08, 0.14, 1)
+background_color = Color(0.015, 0.022, 0.036, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.35, 0.45, 0.62, 1)
-ambient_light_energy = 0.85
+ambient_light_color = Color(0.14, 0.20, 0.30, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+tonemap_exposure = 1.12
+glow_enabled = true
+glow_intensity = 0.65
+glow_bloom = 0.16
+fog_enabled = true
+fog_light_color = Color(0.04, 0.06, 0.10, 1)
+fog_light_energy = 0.75
+fog_density = 0.038
 
-[sub_resource type="BoxMesh" id="BoxMesh_floor"]
-size = Vector3(16, 0.4, 12)
+[sub_resource type="StandardMaterial3D" id="Mat_floor_pbr"]
+albedo_texture = ExtResource("14_fl_alb")
+metallic = 0.55
+roughness_texture = ExtResource("16_fl_rgh")
+normal_enabled = true
+normal_scale = 1.35
+normal_texture = ExtResource("15_fl_nrm")
+uv1_scale = Vector3(0.35, 0.35, 0.35)
+uv1_triplanar = true
 
-[sub_resource type="StandardMaterial3D" id="Mat_floor"]
-albedo_color = Color(0.14, 0.18, 0.25, 1)
-roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="Mat_wall_pbr"]
+albedo_texture = ExtResource("17_wl_alb")
+metallic = 0.42
+roughness_texture = ExtResource("19_wl_rgh")
+normal_enabled = true
+normal_scale = 1.25
+normal_texture = ExtResource("18_wl_nrm")
+uv1_scale = Vector3(0.28, 0.28, 0.28)
+uv1_triplanar = true
 
-[sub_resource type="BoxShape3D" id="BoxShape_floor"]
-size = Vector3(16, 0.4, 12)
+[sub_resource type="StandardMaterial3D" id="Mat_ceiling_pbr"]
+albedo_texture = ExtResource("21_cn_alb")
+metallic = 0.25
+roughness = 0.78
+normal_enabled = true
+normal_scale = 1.1
+normal_texture = ExtResource("22_cn_nrm")
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
 
-[sub_resource type="BoxMesh" id="BoxMesh_wall_ns"]
-size = Vector3(16, 4.5, 0.5)
+[sub_resource type="StandardMaterial3D" id="Mat_hazard"]
+albedo_texture = ExtResource("20_haz_alb")
+metallic = 0.2
+roughness = 0.62
+uv1_scale = Vector3(0.75, 0.75, 0.75)
+uv1_triplanar = true
 
-[sub_resource type="BoxShape3D" id="BoxShape_wall_ns"]
-size = Vector3(16, 4.5, 0.5)
+[sub_resource type="StandardMaterial3D" id="Mat_crate_pbr"]
+albedo_texture = ExtResource("23_cr_alb")
+metallic = 0.35
+roughness = 0.65
+normal_enabled = true
+normal_scale = 1.3
+normal_texture = ExtResource("24_cr_nrm")
 
-[sub_resource type="BoxMesh" id="BoxMesh_wall_ew"]
-size = Vector3(0.5, 4.5, 12)
+[sub_resource type="StandardMaterial3D" id="Mat_pipe_dark"]
+albedo_color = Color(0.18, 0.21, 0.26, 1)
+metallic = 0.72
+roughness = 0.36
 
-[sub_resource type="BoxShape3D" id="BoxShape_wall_ew"]
-size = Vector3(0.5, 4.5, 12)
+[sub_resource type="StandardMaterial3D" id="Mat_glass_dark"]
+transparency = 1
+albedo_color = Color(0.12, 0.26, 0.36, 0.26)
+metallic = 0.85
+roughness = 0.08
 
-[sub_resource type="StandardMaterial3D" id="Mat_wall"]
-albedo_color = Color(0.20, 0.25, 0.34, 1)
-roughness = 0.75
-
-[sub_resource type="BoxMesh" id="BoxMesh_tile"]
-size = Vector3(1.8, 0.04, 1.8)
-
-[sub_resource type="StandardMaterial3D" id="Mat_tile"]
-albedo_color = Color(0.24, 0.34, 0.48, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crate"]
-size = Vector3(1.3, 1.1, 1.3)
-
-[sub_resource type="StandardMaterial3D" id="Mat_crate"]
-albedo_color = Color(0.75, 0.42, 0.16, 1)
-
-[sub_resource type="BoxShape3D" id="BoxShape_crate"]
-size = Vector3(1.3, 1.1, 1.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_switch"]
-size = Vector3(1.4, 0.12, 1.4)
+[sub_resource type="StandardMaterial3D" id="Mat_tile_glow"]
+albedo_color = Color(0.14, 0.28, 0.42, 1)
+metallic = 0.45
+roughness = 0.32
+emission_enabled = true
+emission = Color(0.10, 0.38, 0.62, 1)
+emission_energy_multiplier = 0.65
 
 [sub_resource type="StandardMaterial3D" id="Mat_switch"]
 albedo_color = Color(0.95, 0.68, 0.18, 1)
 emission_enabled = true
 emission = Color(0.95, 0.68, 0.18, 1)
-emission_energy_multiplier = 1.2
+emission_energy_multiplier = 1.9
+metallic = 0.25
+roughness = 0.3
 
-[sub_resource type="BoxMesh" id="BoxMesh_pedestal"]
-size = Vector3(1.0, 1.25, 0.7)
+[sub_resource type="StandardMaterial3D" id="Mat_lamp_strip"]
+albedo_color = Color(0.95, 0.78, 0.56, 1)
+emission_enabled = true
+emission = Color(0.95, 0.76, 0.50, 1)
+emission_energy_multiplier = 2.0
 
-[sub_resource type="BoxShape3D" id="BoxShape_pedestal"]
-size = Vector3(1.0, 1.4, 0.8)
+[sub_resource type="StandardMaterial3D" id="Mat_chassis"]
+albedo_color = Color(0.68, 0.74, 0.82, 1)
+metallic = 0.62
+roughness = 0.34
 
-[sub_resource type="BoxMesh" id="BoxMesh_screen"]
-size = Vector3(0.88, 0.55, 0.08)
+[sub_resource type="StandardMaterial3D" id="Mat_robot_trim"]
+albedo_color = Color(0.16, 0.20, 0.26, 1)
+metallic = 0.78
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="Mat_lamp_robot"]
+albedo_color = Color(0.22, 0.78, 1, 1)
+emission_enabled = true
+emission = Color(0.22, 0.78, 1, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_prop_ind"]
+albedo_color = Color(0.96, 0.55, 0.16, 1)
+emission_enabled = true
+emission = Color(0.96, 0.55, 0.16, 1)
+emission_energy_multiplier = 2.1
+
+[sub_resource type="StandardMaterial3D" id="Mat_dust"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.68, 0.82, 0.96, 0.35)
+billboard_mode = 1
 
 [sub_resource type="ShaderMaterial" id="ShaderMat_screen"]
 render_priority = 0
 shader = ExtResource("4_holo")
-shader_parameter/base_color = Color(0.22, 0.74, 0.97, 1)
-shader_parameter/pulse_speed = 2.5
-shader_parameter/scanline_density = 24.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
-size = Vector3(1.0, 0.75, 1.0)
-
-[sub_resource type="StandardMaterial3D" id="Mat_chassis"]
-albedo_color = Color(0.78, 0.84, 0.92, 1)
-metallic = 0.25
-roughness = 0.4
-
-[sub_resource type="BoxMesh" id="BoxMesh_head"]
-size = Vector3(0.65, 0.42, 0.65)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lamp"]
-size = Vector3(0.32, 0.14, 0.12)
-
-[sub_resource type="StandardMaterial3D" id="Mat_lamp"]
-albedo_color = Color(0.22, 0.74, 0.97, 1)
-emission_enabled = true
-emission = Color(0.22, 0.74, 0.97, 1)
-emission_energy_multiplier = 1.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_door"]
-size = Vector3(0.35, 3.2, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="Mat_door"]
-albedo_color = Color(0.28, 0.34, 0.45, 1)
-metallic = 0.4
-
-[sub_resource type="BoxShape3D" id="BoxShape_door"]
-size = Vector3(0.4, 3.2, 2.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_beacon"]
-size = Vector3(0.4, 0.4, 0.8)
+shader_parameter/base_color = Color(0.20, 0.78, 1, 1)
+shader_parameter/pulse_speed = 2.8
+shader_parameter/scanline_density = 28.0
+shader_parameter/corruption_amount = 0.42
 
 [sub_resource type="ShaderMaterial" id="ShaderMat_beacon"]
 render_priority = 0
 shader = ExtResource("4_holo")
-shader_parameter/base_color = Color(0.95, 0.42, 0.18, 1)
-shader_parameter/pulse_speed = 3.2
-shader_parameter/scanline_density = 12.0
+shader_parameter/base_color = Color(0.96, 0.28, 0.16, 1)
+shader_parameter/pulse_speed = 3.8
+shader_parameter/scanline_density = 16.0
+shader_parameter/corruption_amount = 0.45
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_wall_monitor"]
+render_priority = 0
+shader = ExtResource("4_holo")
+shader_parameter/base_color = Color(0.95, 0.34, 0.22, 1)
+shader_parameter/pulse_speed = 4.5
+shader_parameter/scanline_density = 32.0
+shader_parameter/corruption_amount = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(24, 0.4, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(24, 0.4, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_ns"]
+size = Vector3(24, 5.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall_ns"]
+size = Vector3(24, 5.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_ew"]
+size = Vector3(0.5, 5.2, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall_ew"]
+size = Vector3(0.5, 5.2, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_east_flank"]
+size = Vector3(0.6, 5.2, 6.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall_east_flank"]
+size = Vector3(0.6, 5.2, 6.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_east_header"]
+size = Vector3(0.6, 1.7, 3.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+size = Vector3(0.75, 5.2, 0.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape_pillar"]
+size = Vector3(0.75, 5.2, 0.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beam"]
+size = Vector3(0.42, 0.46, 15.4)
+
+[sub_resource type="CylinderMesh" id="CylMesh_pipe"]
+top_radius = 0.14
+bottom_radius = 0.14
+height = 18.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_fixture"]
+size = Vector3(2.2, 0.14, 0.36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tile"]
+size = Vector3(1.86, 0.05, 1.86)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate"]
+size = Vector3(1.32, 1.12, 1.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape_crate"]
+size = Vector3(1.32, 1.12, 1.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_switch"]
+size = Vector3(1.48, 0.14, 1.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pedestal"]
+size = Vector3(1.05, 1.28, 0.74)
+
+[sub_resource type="BoxShape3D" id="BoxShape_pedestal"]
+size = Vector3(1.05, 1.42, 0.84)
+
+[sub_resource type="BoxMesh" id="BoxMesh_screen"]
+size = Vector3(0.94, 0.58, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door_panel"]
+size = Vector3(0.32, 3.5, 1.66)
+
+[sub_resource type="BoxShape3D" id="BoxShape_door_panel"]
+size = Vector3(0.36, 3.5, 1.66)
 
 [sub_resource type="BoxShape3D" id="BoxShape_exit"]
-size = Vector3(1.6, 2.6, 2.6)
+size = Vector3(2.0, 3.0, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beacon"]
+size = Vector3(0.36, 0.36, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
+size = Vector3(1.02, 0.68, 1.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tread"]
+size = Vector3(0.22, 0.32, 1.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+size = Vector3(0.66, 0.40, 0.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_robot_lamp"]
+size = Vector3(0.36, 0.14, 0.10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_robot_arm"]
+size = Vector3(0.16, 0.16, 0.58)
+
+[sub_resource type="QuadMesh" id="QuadMesh_dust"]
+size = Vector2(0.06, 0.06)
 
 [node name="FacilityRoom01" type="Node3D"]
 script = ExtResource("1_room")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_1")
+environment = SubResource("Environment_orbit7")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 6, 0)
-light_energy = 1.15
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 8, 0)
+light_color = Color(0.55, 0.68, 0.88, 1)
+light_energy = 0.28
 shadow_enabled = false
+
+[node name="HorrorDirector" type="Node3D" parent="."]
+script = ExtResource("12_horror")
+
+[node name="CinematicCamera" type="Camera3D" parent="HorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.3, -4.6)
+fov = 62.0
+
+[node name="FlickerLightA" type="OmniLight3D" parent="HorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.5, -0.5)
+light_color = Color(0.95, 0.74, 0.48, 1)
+light_energy = 1.65
+omni_range = 13.0
+omni_attenuation = 1.25
+
+[node name="FlickerLightB" type="OmniLight3D" parent="HorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 4.5, 2.0)
+light_color = Color(0.68, 0.84, 1, 1)
+light_energy = 1.25
+omni_range = 12.0
+omni_attenuation = 1.3
+
+[node name="MainBayLight" type="OmniLight3D" parent="HorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+light_color = Color(0.45, 0.58, 0.78, 1)
+light_energy = 0.9
+omni_range = 18.0
+omni_attenuation = 1.05
+
+[node name="EmergencyBeaconLight" type="OmniLight3D" parent="HorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 3.8, 0)
+light_color = Color(0.98, 0.24, 0.16, 1)
+light_energy = 1.9
+omni_range = 11.0
+omni_attenuation = 1.15
+
+[node name="CorridorWindowLight" type="OmniLight3D" parent="HorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -9.8)
+light_color = Color(0.85, 0.20, 0.18, 1)
+light_energy = 1.6
+omni_range = 10.0
+
+[node name="DustParticles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+amount = 64
+lifetime = 6.0
+mesh = SubResource("QuadMesh_dust")
+material_override = SubResource("Mat_dust")
+emission_shape = 3
+emission_box_extents = Vector3(8.5, 2.2, 6.5)
+direction = Vector3(0.2, 0.3, -0.1)
+spread = 180.0
+gravity = Vector3(0, -0.02, 0)
+initial_velocity_min = 0.04
+initial_velocity_max = 0.14
 
 [node name="RoomGeometry" type="Node3D" parent="."]
 
 [node name="Floor" type="StaticBody3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.2, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/Floor"]
 mesh = SubResource("BoxMesh_floor")
-surface_material_override/0 = SubResource("Mat_floor")
+surface_material_override/0 = SubResource("Mat_floor_pbr")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/Floor"]
 shape = SubResource("BoxShape_floor")
 
+[node name="Ceiling" type="StaticBody3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5.4, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/Ceiling"]
+mesh = SubResource("BoxMesh_floor")
+surface_material_override/0 = SubResource("Mat_ceiling_pbr")
+
 [node name="WallNorth" type="StaticBody3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -5.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.6, -7.75)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/WallNorth"]
 mesh = SubResource("BoxMesh_wall_ns")
-surface_material_override/0 = SubResource("Mat_wall")
+surface_material_override/0 = SubResource("Mat_wall_pbr")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/WallNorth"]
 shape = SubResource("BoxShape_wall_ns")
 
 [node name="WallSouth" type="StaticBody3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 5.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.6, 7.75)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/WallSouth"]
 mesh = SubResource("BoxMesh_wall_ns")
-surface_material_override/0 = SubResource("Mat_wall")
+surface_material_override/0 = SubResource("Mat_wall_pbr")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/WallSouth"]
 shape = SubResource("BoxShape_wall_ns")
 
 [node name="WallWest" type="StaticBody3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 2.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 2.6, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/WallWest"]
 mesh = SubResource("BoxMesh_wall_ew")
-surface_material_override/0 = SubResource("Mat_wall")
+surface_material_override/0 = SubResource("Mat_wall_pbr")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/WallWest"]
 shape = SubResource("BoxShape_wall_ew")
 
-[node name="WallEast" type="StaticBody3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 2.25, 0)
+[node name="WallEastNorth" type="StaticBody3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 2.6, -4.85)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/WallEast"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/WallEastNorth"]
+mesh = SubResource("BoxMesh_wall_east_flank")
+surface_material_override/0 = SubResource("Mat_wall_pbr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/WallEastNorth"]
+shape = SubResource("BoxShape_wall_east_flank")
+
+[node name="WallEastSouth" type="StaticBody3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 2.6, 4.85)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/WallEastSouth"]
+mesh = SubResource("BoxMesh_wall_east_flank")
+surface_material_override/0 = SubResource("Mat_wall_pbr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/WallEastSouth"]
+shape = SubResource("BoxShape_wall_east_flank")
+
+[node name="WallEastHeader" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 4.35, 0)
+mesh = SubResource("BoxMesh_wall_east_header")
+surface_material_override/0 = SubResource("Mat_hazard")
+
+[node name="AirlockChamberBack" type="StaticBody3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.75, 2.6, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/AirlockChamberBack"]
 mesh = SubResource("BoxMesh_wall_ew")
-surface_material_override/0 = SubResource("Mat_wall")
+surface_material_override/0 = SubResource("Mat_wall_pbr")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/WallEast"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/AirlockChamberBack"]
 shape = SubResource("BoxShape_wall_ew")
 
+[node name="ObservationGlass" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -7.42)
+mesh = SubResource("BoxMesh_screen")
+scale = Vector3(5.2, 3.6, 0.5)
+surface_material_override/0 = SubResource("Mat_glass_dark")
+
+[node name="WallMonitorLeft" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.42, 2.4, -2.5)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("BoxMesh_screen")
+scale = Vector3(2.4, 2.0, 1.0)
+material_override = SubResource("ShaderMat_wall_monitor")
+
+[node name="PillarNW" type="StaticBody3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 2.6, -7.1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/PillarNW"]
+mesh = SubResource("BoxMesh_pillar")
+surface_material_override/0 = SubResource("Mat_ceiling_pbr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/PillarNW"]
+shape = SubResource("BoxShape_pillar")
+
+[node name="PillarNE" type="StaticBody3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 2.6, -7.1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/PillarNE"]
+mesh = SubResource("BoxMesh_pillar")
+surface_material_override/0 = SubResource("Mat_ceiling_pbr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/PillarNE"]
+shape = SubResource("BoxShape_pillar")
+
+[node name="PillarSW" type="StaticBody3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 2.6, 7.1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/PillarSW"]
+mesh = SubResource("BoxMesh_pillar")
+surface_material_override/0 = SubResource("Mat_ceiling_pbr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/PillarSW"]
+shape = SubResource("BoxShape_pillar")
+
+[node name="PillarSE" type="StaticBody3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 2.6, 7.1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/PillarSE"]
+mesh = SubResource("BoxMesh_pillar")
+surface_material_override/0 = SubResource("Mat_ceiling_pbr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/PillarSE"]
+shape = SubResource("BoxShape_pillar")
+
+[node name="Beam1" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 4.95, 0)
+mesh = SubResource("BoxMesh_beam")
+surface_material_override/0 = SubResource("Mat_pipe_dark")
+
+[node name="Beam2" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 4.95, 0)
+mesh = SubResource("BoxMesh_beam")
+surface_material_override/0 = SubResource("Mat_pipe_dark")
+
+[node name="Beam3" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 4.95, 0)
+mesh = SubResource("BoxMesh_beam")
+surface_material_override/0 = SubResource("Mat_pipe_dark")
+
+[node name="PipeNorthUpper" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 4.1, -7.2)
+mesh = SubResource("CylMesh_pipe")
+surface_material_override/0 = SubResource("Mat_pipe_dark")
+
+[node name="PipeSouthUpper" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 4.1, 7.2)
+mesh = SubResource("CylMesh_pipe")
+surface_material_override/0 = SubResource("Mat_pipe_dark")
+
+[node name="LightFixtureA" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.82, -0.5)
+mesh = SubResource("BoxMesh_fixture")
+surface_material_override/0 = SubResource("Mat_lamp_strip")
+
+[node name="LightFixtureB" type="MeshInstance3D" parent="RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 4.82, 2.0)
+mesh = SubResource("BoxMesh_fixture")
+surface_material_override/0 = SubResource("Mat_lamp_strip")
+
 [node name="Tile0" type="MeshInstance3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.025, 0)
 mesh = SubResource("BoxMesh_tile")
-surface_material_override/0 = SubResource("Mat_tile")
+surface_material_override/0 = SubResource("Mat_tile_glow")
 
 [node name="Tile1" type="MeshInstance3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.025, 0)
 mesh = SubResource("BoxMesh_tile")
-surface_material_override/0 = SubResource("Mat_tile")
+surface_material_override/0 = SubResource("Mat_tile_glow")
 
 [node name="Tile2" type="MeshInstance3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
 mesh = SubResource("BoxMesh_tile")
-surface_material_override/0 = SubResource("Mat_tile")
+surface_material_override/0 = SubResource("Mat_tile_glow")
 
 [node name="Tile3" type="MeshInstance3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.025, 0)
 mesh = SubResource("BoxMesh_tile")
-surface_material_override/0 = SubResource("Mat_tile")
+surface_material_override/0 = SubResource("Mat_tile_glow")
 
 [node name="CrateObstacle1" type="StaticBody3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.55, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.56, -2)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/CrateObstacle1"]
 mesh = SubResource("BoxMesh_crate")
-surface_material_override/0 = SubResource("Mat_crate")
+surface_material_override/0 = SubResource("Mat_crate_pbr")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/CrateObstacle1"]
 shape = SubResource("BoxShape_crate")
 
 [node name="CrateObstacle2" type="StaticBody3D" parent="RoomGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 2)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/CrateObstacle2"]
 mesh = SubResource("BoxMesh_crate")
-surface_material_override/0 = SubResource("Mat_crate")
+surface_material_override/0 = SubResource("Mat_crate_pbr")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/CrateObstacle2"]
 shape = SubResource("BoxShape_crate")
 
+[node name="DecorCrateStack" type="StaticBody3D" parent="RoomGeometry"]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 7.6, 0.56, 5.4)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomGeometry/DecorCrateStack"]
+mesh = SubResource("BoxMesh_crate")
+surface_material_override/0 = SubResource("Mat_crate_pbr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomGeometry/DecorCrateStack"]
+shape = SubResource("BoxShape_crate")
+
 [node name="FloorSwitch" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.06, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.07, 0)
 
 [node name="SwitchPad" type="MeshInstance3D" parent="FloorSwitch"]
 mesh = SubResource("BoxMesh_switch")
@@ -243,23 +567,83 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 2.2)
 script = ExtResource("3_term")
 
 [node name="PedestalMesh" type="MeshInstance3D" parent="TerminalStation"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
 mesh = SubResource("BoxMesh_pedestal")
-surface_material_override/0 = SubResource("Mat_wall")
+surface_material_override/0 = SubResource("Mat_pipe_dark")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TerminalStation"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0)
 shape = SubResource("BoxShape_pedestal")
 
 [node name="ScreenMesh" type="MeshInstance3D" parent="TerminalStation"]
-transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 1.42, 0.1)
+transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 1.44, 0.12)
 mesh = SubResource("BoxMesh_screen")
 material_override = SubResource("ShaderMat_screen")
 
 [node name="StatusLight" type="OmniLight3D" parent="TerminalStation"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0.35)
-light_color = Color(0.25, 0.78, 1, 1)
-light_energy = 1.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.42)
+light_color = Color(0.22, 0.78, 1, 1)
+light_energy = 1.65
+omni_range = 6.0
+
+[node name="DataLogTerminal" type="StaticBody3D" parent="."]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -6.8, 0, -4.8)
+script = ExtResource("13_prop")
+prop_id = "data_log"
+prompt_key = "hud_interact_log"
+fallback_prompt = "Read Security Log"
+message_key = "log_bay01_entry"
+is_toggle = false
+trigger_horror_stinger = true
+
+[node name="PedestalMesh" type="MeshInstance3D" parent="DataLogTerminal"]
+transform = Transform3D(0.75, 0, 0, 0, 0.85, 0, 0, 0, 0.75, 0, 0.54, 0)
+mesh = SubResource("BoxMesh_pedestal")
+surface_material_override/0 = SubResource("Mat_pipe_dark")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DataLogTerminal"]
+transform = Transform3D(0.75, 0, 0, 0, 0.85, 0, 0, 0, 0.75, 0, 0.6, 0)
+shape = SubResource("BoxShape_pedestal")
+
+[node name="IndicatorMesh" type="MeshInstance3D" parent="DataLogTerminal"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 1.24, 0.14)
+mesh = SubResource("BoxMesh_robot_lamp")
+surface_material_override/0 = SubResource("Mat_prop_ind")
+
+[node name="IndicatorLight" type="OmniLight3D" parent="DataLogTerminal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.3)
+light_color = Color(0.96, 0.55, 0.16, 1)
+light_energy = 1.0
+omni_range = 4.2
+
+[node name="EmergencyBreaker" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -6.8)
+script = ExtResource("13_prop")
+prop_id = "emergency_breaker"
+prompt_key = "hud_interact_breaker_on"
+fallback_prompt = "Flip Backup Breaker"
+message_key = "log_breaker_entry"
+is_toggle = true
+trigger_horror_stinger = false
+
+[node name="BoxMesh" type="MeshInstance3D" parent="EmergencyBreaker"]
+transform = Transform3D(0.8, 0, 0, 0, 1.0, 0, 0, 0, 0.5, 0, 1.2, 0)
+mesh = SubResource("BoxMesh_pedestal")
+surface_material_override/0 = SubResource("Mat_hazard")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EmergencyBreaker"]
+transform = Transform3D(0.8, 0, 0, 0, 1.0, 0, 0, 0, 0.6, 0, 1.1, 0)
+shape = SubResource("BoxShape_pedestal")
+
+[node name="IndicatorMesh" type="MeshInstance3D" parent="EmergencyBreaker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0.25)
+mesh = SubResource("BoxMesh_robot_lamp")
+surface_material_override/0 = SubResource("Mat_prop_ind")
+
+[node name="IndicatorLight" type="OmniLight3D" parent="EmergencyBreaker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.45)
+light_color = Color(0.96, 0.55, 0.16, 1)
+light_energy = 1.0
 omni_range = 4.5
 
 [node name="RobotUnit" type="Node3D" parent="."]
@@ -268,42 +652,79 @@ script = ExtResource("5_robot")
 
 [node name="BodyRoot" type="Node3D" parent="RobotUnit"]
 
+[node name="LeftTread" type="MeshInstance3D" parent="RobotUnit/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.18, 0)
+mesh = SubResource("BoxMesh_tread")
+surface_material_override/0 = SubResource("Mat_robot_trim")
+
+[node name="RightTread" type="MeshInstance3D" parent="RobotUnit/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.18, 0)
+mesh = SubResource("BoxMesh_tread")
+surface_material_override/0 = SubResource("Mat_robot_trim")
+
 [node name="ChassisMesh" type="MeshInstance3D" parent="RobotUnit/BodyRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.50, 0)
 mesh = SubResource("BoxMesh_chassis")
 surface_material_override/0 = SubResource("Mat_chassis")
 
+[node name="LeftArm" type="MeshInstance3D" parent="RobotUnit/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 0.56, 0.34)
+mesh = SubResource("BoxMesh_robot_arm")
+surface_material_override/0 = SubResource("Mat_robot_trim")
+
+[node name="RightArm" type="MeshInstance3D" parent="RobotUnit/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0.56, 0.34)
+mesh = SubResource("BoxMesh_robot_arm")
+surface_material_override/0 = SubResource("Mat_robot_trim")
+
 [node name="HeadMesh" type="MeshInstance3D" parent="RobotUnit/BodyRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
 mesh = SubResource("BoxMesh_head")
 surface_material_override/0 = SubResource("Mat_chassis")
 
 [node name="StatusLamp" type="MeshInstance3D" parent="RobotUnit/BodyRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.34)
-mesh = SubResource("BoxMesh_lamp")
-surface_material_override/0 = SubResource("Mat_lamp")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0.34)
+mesh = SubResource("BoxMesh_robot_lamp")
+surface_material_override/0 = SubResource("Mat_lamp_robot")
+
+[node name="HeadLamp" type="SpotLight3D" parent="RobotUnit/BodyRoot"]
+transform = Transform3D(-1, 0, 0, 0, 0.984808, -0.173648, 0, -0.173648, -0.984808, 0, 1.08, 0.42)
+light_color = Color(0.22, 0.78, 1, 1)
+light_energy = 2.4
+spot_range = 8.5
+spot_angle = 32.0
 
 [node name="DoorController" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 0)
 script = ExtResource("6_door")
 
 [node name="DoorPanel" type="MeshInstance3D" parent="DoorController"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-mesh = SubResource("BoxMesh_door")
-surface_material_override/0 = SubResource("Mat_door")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.82)
+mesh = SubResource("BoxMesh_door_panel")
+surface_material_override/0 = SubResource("Mat_wall_pbr")
 
 [node name="DoorStaticBody" type="StaticBody3D" parent="DoorController/DoorPanel"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DoorController/DoorPanel/DoorStaticBody"]
-shape = SubResource("BoxShape_door")
+shape = SubResource("BoxShape_door_panel")
+
+[node name="DoorPanelRight" type="MeshInstance3D" parent="DoorController"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0.82)
+mesh = SubResource("BoxMesh_door_panel")
+surface_material_override/0 = SubResource("Mat_wall_pbr")
+
+[node name="DoorStaticBodyRight" type="StaticBody3D" parent="DoorController/DoorPanelRight"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorController/DoorPanelRight/DoorStaticBodyRight"]
+shape = SubResource("BoxShape_door_panel")
 
 [node name="BeaconMesh" type="MeshInstance3D" parent="DoorController"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 3.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 3.85, 0)
 mesh = SubResource("BoxMesh_beacon")
 material_override = SubResource("ShaderMat_beacon")
 
 [node name="ExitZone" type="Area3D" parent="DoorController"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.4, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DoorController/ExitZone"]
 shape = SubResource("BoxShape_exit")

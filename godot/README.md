@@ -1,7 +1,7 @@
 # CODE BREAKER — Godot 4.3+ Project & Android Build Guide
 
 **THINK. CODE. BREAK THE SYSTEM.**  
-Portable Godot 4.3+ project for **CODE BREAKER (Milestone 1 — Bay 01 Vertical Slice)**.
+Portable Godot 4.3+ project for **CODE BREAKER (Third-Person Sci-Fi Horror Vertical Slice — ORBIT-7 Bay 01)**.
 
 - **Entry point:** `project.godot` (`config_version=5`, Mobile renderer, main scene `res://scenes/main/AppRoot.tscn`)
 - **Required Engine:** **Godot 4.3 Standard (GDScript)** or newer 4.3.x release (4.3+ compatible; `.NET`/Mono edition is not required)
@@ -14,11 +14,11 @@ Portable Godot 4.3+ project for **CODE BREAKER (Milestone 1 — Bay 01 Vertical 
 1. Extract this portable ZIP archive so `project.godot` sits inside the target folder (for example, `code_breaker_godot/project.godot`).
 2. Launch **Godot 4.3+** Project Manager.
 3. Click **Import**, browse to `project.godot`, and click **Import & Edit**.
-4. Wait for Godot's initial resource import to finish (`audio/*.wav`, `shaders/hologram_pulse.gdshader`, `assets/icons/app_icon.svg`, and `scenes/*.tscn`).
+4. Wait for Godot's initial resource import to finish (`assets/textures/*.png`, `audio/*.wav`, `shaders/*.gdshader`, `assets/icons/app_icon.svg`, and `scenes/*.tscn`).
 5. Press **F5** (or click the Play button) to run `res://scenes/main/AppRoot.tscn`:
-   - Tap **Play as Guest** -> **Enter Bay 01**.
-   - Move with **WASD** (or the on-screen virtual joystick) and look with mouse drag (`pointing/emulate_touch_from_mouse=true`).
-   - Walk to the glowing `TerminalStation`, press **E** (or tap **Use Terminal**), skip/read the briefing, add `move_forward()`, `move_forward()`, `move_forward()`, `press_switch()`, and tap **RUN CODE**.
+   - Tap **Play as Guest** -> **Enter Bay 01** (skippable intro cinematic sweeps Bay 01 into the third-person camera).
+   - Move with **WASD** (or the on-screen virtual joystick), look with mouse drag (`pointing/emulate_touch_from_mouse=true`), **Shift** / **Sprint**, **C** / **Crouch**, **F** / **Light** (flashlight).
+   - Explore the Security Log & Emergency Breaker, then walk to the glowing `TerminalStation`, press **E** (or tap **Use Terminal**), skip/read the briefing, add `move_forward()`, `move_forward()`, `move_forward()`, `press_switch()`, and tap **RUN CODE**.
    - Local saves persist to `user://code_breaker_save.json`.
 
 ---

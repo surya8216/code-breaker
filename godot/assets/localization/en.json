@@ -86,5 +86,21 @@
   "level_skilled": "Skilled",
   "level_mastered": "Mastered",
   "m1_hint_1": "Count the glowing floor tiles between Bot-01 and the green Floor Switch.",
-  "m1_hint_2": "Bot-01 starts facing the switch, 3 tiles away. Add 3 move_forward() blocks in order, then press_switch()."
+  "m1_hint_2": "Bot-01 starts facing the switch, 3 tiles away. Add 3 move_forward() blocks in order, then press_switch().",
+  "hud_sprint": "Sprint",
+  "hud_sprint_on": "Sprint: ON",
+  "hud_crouch": "Crouch",
+  "hud_crouch_on": "Crouch: ON",
+  "hud_light_on": "Light: ON",
+  "hud_light_off": "Light: OFF",
+  "hud_skip_cinematic": "Skip",
+  "hud_interact_log": "Read Security Log",
+  "hud_interact_breaker_on": "Flip Backup Breaker",
+  "hud_interact_breaker_off": "Reset Backup Breaker",
+  "log_bay01_entry": "LOG 07-A: 'NOVA sealed Bay 01 right before main power dropped. Stay in the light — Bot-01 still obeys manual override.'",
+  "log_breaker_entry": "AUXILIARY POWER: Backup bay lamps toggled. Main corridor lock still requires Bot-01 at the Floor Switch.",
+  "subtitle_light_flicker": "[SFX: Failing fluorescent ballast buzzes]",
+  "subtitle_horror_stinger": "[SFX: Distant hull groan echoes in the bay]",
+  "subtitle_door_alarm": "[SFX: Lockdown warning klaxon pulses]",
+  "subtitle_robot_servo": "[SFX: Bot-01 servo motors whirr]"
 }
