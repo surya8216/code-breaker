@@ -1,4 +1,4 @@
-name: Godot Headless Validation & Android Debug APK
+name: Godot Headless Validation & GitHub Pages Web Deploy
 
 on:
   workflow_dispatch:
@@ -6,6 +6,15 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 env:
   GODOT_VERSION: "4.3"
@@ -29,6 +38,11 @@ jobs:
       - name: Verify workspace & static Godot references
         run: python3 tests/verify_workspace.py
 
+      - name: Install curl and CA certificates
+        run: |
+          apt-get update
+          apt-get install -y curl ca-certificates
+
       - name: Install GUT testing dependency (${{ env.GUT_VERSION }})
         run: |
           rm -rf godot/addons/gut /tmp/gut.tar.gz /tmp/Gut-*
@@ -48,8 +62,8 @@ jobs:
       - name: Run GUT automated GDScript unit tests
         run: godot --headless --path godot -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit
 
-  export-android:
-    name: Export Android Debug APK
+  build-web:
+    name: Export Godot Web (HTML5) Build
     needs: validate-godot-headless
     runs-on: ubuntu-22.04
     container:
@@ -66,30 +80,50 @@ jobs:
       - name: Verify workspace & static Godot references
         run: python3 tests/verify_workspace.py
 
-      - name: Import Godot resources
+      - name: Ensure Godot Web export templates are accessible
         run: |
-          mkdir -p build
-          godot --headless --path godot --import
-
-      - name: Ensure Android debug keystore exists
-        run: |
-          if [ ! -f /root/.android/debug.keystore ] && command -v keytool >/dev/null 2>&1; then
-            mkdir -p /root/.android
-            keytool -keyalg RSA -genkeypair \
-              -alias androiddebugkey \
-              -keypass android \
-              -keystore /root/.android/debug.keystore \
-              -storepass android \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -validity 9999
+          TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          ROOT_TEMPLATE_DIR="/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "${HOME}/.local/share/godot/export_templates" "${HOME}/.config/godot"
+          if [ ! -d "${TEMPLATE_DIR}" ] && [ -d "${ROOT_TEMPLATE_DIR}" ]; then
+            cp -r "${ROOT_TEMPLATE_DIR}" "${TEMPLATE_DIR}"
+          fi
+          ls -lh "${TEMPLATE_DIR}"
+          if [ ! -f "${TEMPLATE_DIR}/web_nothreads_release.zip" ] && [ ! -f "${TEMPLATE_DIR}/web_release.zip" ]; then
+            echo "ERROR: Missing Godot ${GODOT_VERSION} Web export template in ${TEMPLATE_DIR}"
+            exit 1
           fi
 
-      - name: Export Android Debug APK
-        run: |
-          godot --headless --path godot --export-debug "Android" ../build/code_breaker_debug.apk
+      - name: Import Godot project resources
+        run: godot --headless --path godot --import
 
-      - name: Upload Debug APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Export Godot Web (HTML5) release build
+        run: |
+          rm -rf build/web
+          mkdir -p build/web
+          godot --headless --path godot --export-release "Web" ../build/web/index.html
+          ls -lh build/web
+          test -f build/web/index.html
+
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: code-breaker-debug-apk
-          path: build/code_breaker_debug.apk
+          path: build/web
+
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    needs: build-web
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy web build to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

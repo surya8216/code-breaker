@@ -1,11 +1,12 @@
-# CODE BREAKER — Godot 4.3+ Project & Android Build Guide
+# CODE BREAKER — Godot 4.3+ Project & Web (HTML5) Build Guide
 
 **THINK. CODE. BREAK THE SYSTEM.**  
 Portable Godot 4.3+ project for **CODE BREAKER (Third-Person Sci-Fi Horror Vertical Slice — ORBIT-7 Bay 01)**.
 
-- **Entry point:** `project.godot` (`config_version=5`, Mobile renderer, main scene `res://scenes/main/AppRoot.tscn`)
+- **Entry point:** `project.godot` (`config_version=5`, `gl_compatibility` / WebGL 2.0 override for Web exports, main scene `res://scenes/main/AppRoot.tscn`)
 - **Required Engine:** **Godot 4.3 Standard (GDScript)** or newer 4.3.x release (4.3+ compatible; `.NET`/Mono edition is not required)
-- **Target Platform:** Android (`min_sdk = 24`, `target_sdk = 34`, `armeabi-v7a` + `arm64-v8a`) with desktop keyboard/mouse fallback for editor playtesting
+- **Primary Target Platform:** **Web (HTML5 / WebAssembly)** — single-threaded export (`variant/thread_support=false`) deployed to **GitHub Pages** so no COOP/COEP headers are required
+- **Secondary Local Preset:** Android (`[preset.1]` preserved in `export_presets.cfg` for optional local builds; removed from GitHub Actions CI)
 
 ---
 
@@ -52,7 +53,33 @@ On Windows PowerShell, extract `https://github.com/bitwes/Gut/archive/refs/tags/
 
 ---
 
-## 3. Android Export Templates & Android SDK Setup
+## 3. Web (HTML5) Export & GitHub Pages Deployment
+
+The primary build target is the **`Web` (`[preset.0]`)** export preset using **single-threaded WebAssembly** (`variant/thread_support=false`) and **`gl_compatibility` (WebGL 2.0)**.
+
+### A. Automatic Deployment via GitHub Actions → GitHub Pages
+1. In your GitHub repository (`surya8216/code-breaker`), open **Settings → Pages**.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Push changes to `main` (or trigger **Actions → Godot Headless Validation & GitHub Pages Web Deploy → Run workflow**).
+4. Once `validate-godot-headless`, `build-web`, and `deploy-pages` succeed, the live website is served at:
+   `https://surya8216.github.io/code-breaker/`
+
+### B. Local Web Export (Godot 4.3+ Editor or CLI)
+1. Install export templates via **Editor → Manage Export Templates…** (`4.3.stable`).
+2. Select **Project → Export… → Web** (`export_path="../build/web/index.html"`).
+3. Or run from the repository root:
+   ```bash
+   mkdir -p build/web
+   godot --headless --path godot --import
+   godot --headless --path godot --export-release "Web" ../build/web/index.html
+   ```
+4. Serve `build/web/` over HTTP (for example, `python3 -m http.server 8080 -d build/web`) and open `http://localhost:8080` in a WebGL 2.0 browser. Do not open `index.html` directly via `file://`.
+
+---
+
+## 4. Optional Local Android Export Templates & SDK Setup
+
+Android export has been removed from CI, but `[preset.1]` (`Android`) remains preserved locally if needed later.
 
 ### A. Install Godot 4.3 Export Templates
 1. Open Godot 4.3 → **Editor → Manage Export Templates…**.
@@ -89,13 +116,15 @@ On Windows PowerShell, extract `https://github.com/bitwes/Gut/archive/refs/tags/
 
 ---
 
-## 4. Runtime Validation Checklist (Must Run in Godot 4.3 / Android)
+## 5. Runtime Validation Checklist (Must Run in Godot 4.3 / Browser)
 
 - [ ] Project imports cleanly with zero missing `res://` warnings (`AppRoot.tscn`, `FacilityRoom01.tscn`).
 - [ ] GUT unit tests pass under `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`.
-- [ ] First-person movement, touch drag look, and raycast Interact work smoothly in Bay 01.
+- [ ] Web (HTML5) export builds cleanly via `--export-release "Web" ../build/web/index.html` with `gl_compatibility` / WebGL 2.0.
+- [ ] Audio unlocks cleanly after the first click/tap (`Play as Guest`) in Chrome/Firefox/Safari.
+- [ ] Third-person movement (WASD + virtual joystick), mouse/touch look without double-sensitivity, and raycast/proximity Interact work in Bay 01.
 - [ ] Terminal block drag-and-drop insertion/reordering and tap-to-add/remove both work.
 - [ ] Bot-01 turns via shortest angle (`wrapf`), faces east (`+X`) toward the switch, and opens Blast Door 01.
 - [ ] High Contrast UI toggle updates contrast across menus and Bay 01 overlays.
 - [ ] Pause → Restart restores player spawn `(-4, 0, 4.2)` and resets camera pitch to `0.0`.
-- [ ] Local save (`user://code_breaker_save.json`) and Progress Passport scores persist across app restart.
+- [ ] Local save (`user://code_breaker_save.json` in browser IndexedDB) and Progress Passport scores persist across page reload.

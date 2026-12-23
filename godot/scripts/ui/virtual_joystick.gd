@@ -28,6 +28,8 @@ func apply_size_scale(scale_val: float) -> void:
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed and _touch_index == -1:

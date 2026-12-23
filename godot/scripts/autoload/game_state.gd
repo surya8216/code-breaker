@@ -261,15 +261,15 @@ func get_text_multiplier() -> float:
 			return 1.0
 
 func set_portrait_mode() -> void:
-	if OS.has_feature("mobile"):
+	if OS.has_feature("mobile") and not OS.has_feature("web"):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 
 func set_landscape_mode() -> void:
-	if OS.has_feature("mobile"):
+	if OS.has_feature("mobile") and not OS.has_feature("web"):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
 
 func trigger_haptic(duration_ms: int = 25) -> void:
-	if bool(settings.get("haptics", true)) and OS.has_feature("mobile"):
+	if bool(settings.get("haptics", true)) and OS.has_feature("mobile") and not OS.has_feature("web"):
 		Input.vibrate_handheld(duration_ms)
 
 func save_game() -> void:

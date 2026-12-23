@@ -6,9 +6,9 @@ config_version=5
 [application]
 
 config/name="CODE BREAKER"
-config/description="THINK. CODE. BREAK THE SYSTEM. First-person 3D programming adventure in Facility ORBIT-7."
+config/description="THINK. CODE. BREAK THE SYSTEM. Third-person 3D sci-fi horror programming adventure in Facility ORBIT-7."
 run/main_scene="res://scenes/main/AppRoot.tscn"
-config/features=PackedStringArray("4.3", "Mobile")
+config/features=PackedStringArray("4.3", "Mobile", "GL Compatibility")
 config/icon="res://assets/icons/app_icon.svg"
 
 [autoload]
@@ -72,6 +72,8 @@ pointing/emulate_touch_from_mouse=true
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.web="gl_compatibility"
+textures/vram_compression/import_s3tc_bptc=true
 textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/positional_shadow/atlas_size=1024
 anti_aliasing/quality/msaa_3d=0

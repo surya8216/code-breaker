@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1-web-export] - 2026-12-23
+### Changed
+- **Godot 4.3 Web (HTML5) Export Preset & Renderer (`godot/export_presets.cfg`, `godot/project.godot`):** Added single-threaded `[preset.0]` (`platform="Web"`, `variant/thread_support=false`, `html/canvas_resize_policy=2`, `export_path="../build/web/index.html"`) for header-free GitHub Pages hosting; added `renderer/rendering_method.web="gl_compatibility"` and `textures/vram_compression/import_s3tc_bptc=true` for WebGL 2.0 browser compatibility. Preserved the Android preset as `[preset.1]`.
+- **Browser Input & Platform Guards (`godot/scripts/ui/touch_look_pad.gd`, `godot/scripts/ui/virtual_joystick.gd`, `godot/scripts/autoload/game_state.gd`):** Filtered `InputEvent.DEVICE_ID_EMULATION` events to prevent duplicate camera/joystick deltas when `pointing/emulate_touch_from_mouse=true` on desktop browsers, and guarded mobile orientation/vibration calls with `not OS.has_feature("web")`.
+- **CI Pipeline → GitHub Pages (`.github/workflows/godot-android-ci.yml`, `tests/verify_workspace.py`, `godot/README.md`):** Removed Android APK export, debug keystore generation, and APK artifact upload from CI; added `build-web` (template verification + `--export-release "Web"`) and `deploy-pages` (`actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`). Preserved headless GUT validation, backend Python runner, and Firebase files intact.
+
 ## [0.2.0-third-person-horror] - 2026-12-22
 ### Changed
 - **Third-Person Player & Camera Rig (`godot/scenes/player/Player.tscn`, `godot/scripts/player/third_person_controller.gd`):** Replaced the first-person rig with an articulated sci-fi cadet character, `SpringArm3D` over-the-shoulder camera rig with collision avoidance, procedural idle/walk/sprint/crouch/interaction animations, shoulder `SpotLight3D` flashlight, footstep timing, and dual raycast + proximity interaction sensor (preserving `first_person_controller.gd`).

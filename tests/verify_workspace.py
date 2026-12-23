@@ -379,19 +379,45 @@ def check_scene_node_paths_and_stabilization_fixes() -> None:
 def check_runtime_prep_and_ci() -> None:
     godot_readme = os.path.join(GODOT_DIR, "README.md")
     if not os.path.isfile(godot_readme):
-        fail("Missing godot/README.md for portable runtime validation package")
+        fail("Missing godot/README.md for Godot runtime validation guide")
     with open(godot_readme, "r", encoding="utf-8") as f:
         readme_text = f.read()
-    for required_term in ["4.3", "project.godot", "addons/gut", "Manage Export Templates", "Android SDK"]:
+    for required_term in ["4.3", "project.godot", "addons/gut", "Web", "GitHub Pages"]:
         if required_term not in readme_text:
             fail(f"godot/README.md missing required section/term: {required_term}")
+
+    with open(os.path.join(GODOT_DIR, "project.godot"), "r", encoding="utf-8") as f:
+        proj_text = f.read()
+    if 'renderer/rendering_method.web="gl_compatibility"' not in proj_text:
+        fail("godot/project.godot must set renderer/rendering_method.web=\"gl_compatibility\" for Godot 4.3 Web exports")
+
+    with open(os.path.join(GODOT_DIR, "export_presets.cfg"), "r", encoding="utf-8") as f:
+        presets_text = f.read()
+    for required_preset in ['name="Web"', 'platform="Web"', "variant/thread_support=false", 'export_path="../build/web/index.html"']:
+        if required_preset not in presets_text:
+            fail(f"godot/export_presets.cfg missing required Web preset entry: {required_preset}")
 
     ci_path = os.path.join(ROOT, ".github", "workflows", "godot-android-ci.yml")
     with open(ci_path, "r", encoding="utf-8") as f:
         ci_text = f.read()
-    for required_ci in ["validate-godot-headless", "export-android", "bitwes/Gut", "addons/gut/gut_cmdln.gd", "--headless --path godot --import", "--export-debug"]:
+    for required_ci in [
+        "validate-godot-headless",
+        "build-web",
+        "deploy-pages",
+        "actions/setup-python@v5",
+        "apt-get install -y curl ca-certificates",
+        "bitwes/Gut",
+        "addons/gut/gut_cmdln.gd",
+        "--headless --path godot --import",
+        '--export-release "Web" ../build/web/index.html',
+        "actions/upload-pages-artifact@v3",
+        "actions/deploy-pages@v4",
+    ]:
         if required_ci not in ci_text:
             fail(f"godot-android-ci.yml missing required CI step/config: {required_ci}")
+    for forbidden_ci in ["export-android", "--export-debug", "code_breaker_debug.apk", "code-breaker-debug-apk"]:
+        if forbidden_ci in ci_text:
+            fail(f"godot-android-ci.yml must not contain removed Android APK CI step/artifact: {forbidden_ci}")
 
     zip_path = os.path.join(ROOT, "build", "code_breaker_godot43_portable.zip")
     if os.path.isfile(zip_path):
@@ -406,7 +432,7 @@ def check_runtime_prep_and_ci() -> None:
                     fail(f"Forbidden/excluded file present in portable ZIP: {name}")
         ok(f"Portable Godot ZIP verified cleanly ({len(names)} entries, 0 excluded artifacts)")
     else:
-        ok("Godot README and CI headless/GUT workflow verified (ZIP check skipped when build/ archive not generated)")
+        ok("Godot README, Web export preset, gl_compatibility config, and GitHub Pages CI verified")
 
 
 if __name__ == "__main__":
